@@ -2630,28 +2630,7 @@ class PCMGOATEnv(Env):
 
         logging.info('\n===================RUN COMPLETE===================\n')
 
-        # if self.cfg.parallel:
-        #     try:
-        #         response = requests.post(f'http://localhost:{self.cfg.port}/log', json=self.wandb_log_data)
-        #         if response.status_code != 200:
-        #             logging.error(f"Failed to send metrics: {response.text}")
-        #     except Exception as e:
-        #         log_exception(e)
 
-        # logging.info(f"Success: {self.wandb_log_data['task_success']}")
-
-        # if self.cfg.log_freq == 1:
-        #     create_gif(
-        #         os.path.join(os.environ.get("LOG_DIR"), f'{self.outer_run_name}/{self.inner_run_name}/{self.curr_run_name}'), self.agent.cfg['sensor_cfg']['img_height'], self.agent.cfg['sensor_cfg']['img_width'], agent_cls=self.agent_cls
-        #     )
-        #     create_gif_nav(
-        #             os.path.join(os.environ.get("LOG_DIR"), f'{self.outer_run_name}/{self.inner_run_name}/{self.curr_run_name}'),
-        #             1800, 1800
-        #     )
-        #     create_gif_cvalue(
-        #         os.path.join(os.environ.get("LOG_DIR"), f'{self.outer_run_name}/{self.inner_run_name}/{self.curr_run_name}'),
-        #         1800, 1800
-        #     )
 
     def _post_experiments(self):
         self.logger.save_results()
