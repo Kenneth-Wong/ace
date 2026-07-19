@@ -1,0 +1,159 @@
+task: AEQA
+env_cls: PCMEQAEnv
+
+# other configs that need to be inherited
+concept_graph_config_path: "cfg/concept_graph_default.yaml"
+vlm_config_path: "cfg/vlm.yaml"
+
+
+env_cfg:
+  seed: 77
+  num_episodes: 1  # only used for single process debug
+  max_steps: 50
+  log_freq: 1
+  split: val
+  success_threshold: 1.0
+  instances: 1 # Partitions the dataset into this many instances
+  instance: 0 # Run on this particular partition of the dataset
+  parallel: false
+  name: default_gpt4o_41eps_snapshot4prp_taskCue_hiddenSpace_penaltyV1_vfm
+  # exp_eval_<dataset>_<vlm>
+  port: 5000 # port for the flask server to aggreagte results from instances
+
+  #output_parent_dir: "results" --> ENV LOG_DIR
+
+  # dataset
+  dataset: "hm3d_v0.2"
+  questions_list_path: "aeqa_questions-184.json"
+
+  # whether to save visualization (which is slow)
+  save_visualization: false
+
+  # scores
+  enable_active: true
+  enable_penalty: true
+
+# to simplified, set the agent_cfg to None
+  # agent settings
+  check_cat_times: 3
+  agent_reactive_task_cue_prompt_path: "src/agent/agent_reactive_task_cue_prompt.txt"
+  agent_active_hidden_space_prompt_path: "src/agent/agent_active_hidden_space_prompt.txt"
+  agent_place_type_prompt_path: "src/agent/agent_place_type_prompt.txt"
+  agent_prompt_mask_size: 720
+  agent_prompt_raw_size: 360
+
+  # visual frontier memory is off by default. Enable it to suppress low-task-cue
+  # frontiers that are already covered by historical egocentric sweeps in small
+  # enclosed places.
+  enable_visual_frontier_memory: true
+  visual_frontier_memory:
+    max_visible_range_m: 3.5
+    ray_step_vox: 1
+    task_cue_threshold: 0.35
+    seen_ratio_threshold: 0.35
+    evidence_feedback_min_strength: 0.0
+    evidence_feedback_recent_snapshot_only: true
+    stale_count_threshold: 1
+    stale_task_cue_decay: 0.35
+    stale_task_cue_floor: 0.10
+    successor_close_dist_m: 1.5
+    successor_tube_width_m: 1.0
+    successor_max_forward_m: 4.0
+    successor_min_forward_m: 0.0
+    use_exit_likeness: false
+    exit_likeness_threshold: 0.35
+    lookahead_m: 3.0
+    lookahead_width_m: 0.8
+    place_confidence_threshold: 0.55
+    frontier_place_pos_bin_vox: 5
+    frontier_place_angle_bin_deg: 30
+    frontier_place_cache_ttl: 20
+    suppressible_place_types:
+      - bedroom
+      - bathroom
+      - washroom
+      - toilet room
+      - closet
+      - laundry room
+      - storage room
+      - small office
+    protected_place_types:
+      - living room
+      - dining room
+      - kitchen
+      - hallway
+      - corridor
+      - open area
+      - foyer
+
+# history trigger
+  trigger_from_metric: true
+  history_saved: 3
+
+sim_cfg:
+  # camera, image
+  camera_height: 1.5
+  camera_tilt_deg: -30
+  img_width: 1280
+  img_height: 1280
+  hfov: 120
+
+  # the image size for prompting gpt-4o
+  prompt_h: 360
+  prompt_w: 360
+
+
+
+  # major settings
+  choose_every_step: true  # whether to query vlm at each step, or only after arriving at the navigation target
+  egocentric_views: true  # whether to add egocentric views when prompting vlm
+  prefiltering: true  # whether to use prefiltering (you in fact cannot turn this off, since otherwise it will exceed the context length limit)
+  top_k_categories: 10  # keep the top k relevant categories during prefiltering
+
+  # about detection model
+  yolo_model_name: yolov8x-world.pt
+  sam_model_name: sam_l.pt
+  use_sam3: false
+  class_set: scannet200  # use the 200-class set for yolo-world detector
+
+  # about snapshots clustering
+  min_detection: 1
+
+  # about scene graph construction
+  scene_graph:
+    confidence: 0.003
+    nms_threshold: 0.1
+    iou_threshold: 0.5
+    obj_include_dist: 3.5
+    target_obj_iou_threshold: 0.6
+
+  # navigation
+  init_clearance: 0.3
+  extra_view_phase_1: 2  # the number of extra views
+  extra_view_angle_deg_phase_1: 60  # the angle between each extra view
+  extra_view_phase_2: 6
+  extra_view_angle_deg_phase_2: 40
+
+  # about tsdf, depth map, and frontier updates
+  explored_depth: 1.7
+  tsdf_grid_size: 0.1
+  margin_w_ratio: 0.25
+  margin_h_ratio: 0.6
+  planner:
+    eps: 1
+    max_dist_from_cur_phase_1: 1  # when the target object is not found, explore the frontiers with this step length
+    max_dist_from_cur_phase_2: 1  # when the target object is found, go to the target object with this step length
+    final_observe_distance: 0.75  # in phase 2, find a place that is this far from the target object to observe it
+    surrounding_explored_radius: 0.7
+
+    # about frontier selection
+    frontier_edge_area_min: 4
+    frontier_edge_area_max: 6
+    frontier_area_min: 8
+    frontier_area_max: 9
+    min_frontier_area: 20  # the frontier should have at least this many pixels
+    max_frontier_angle_range_deg: 150  # the angle spanned by the pixels in a frontier should not be larger than this
+    region_equal_threshold: 0.95
+
+
+

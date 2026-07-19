@@ -1,0 +1,43 @@
+You are helping an embodied navigation agent recover from missed object detection.
+
+Decide whether the target object is visibly present in one of the provided images, without relying on detector boxes.
+
+For each image, mentally divide it into a 3x3 grid:
+0 top-left, 1 top-center, 2 top-right,
+3 middle-left, 4 center, 5 middle-right,
+6 bottom-left, 7 bottom-center, 8 bottom-right.
+
+If the target is clearly visible and you can place an accurate point on the target instance itself, first choose the grid region that contains the clearest target evidence. Then return one normalized point [x, y] on the target object within that region, where x and y are full-image coordinates in [0, 1]. Use the center of the visible target part, not a background point.
+
+Rules:
+- For object goals, any instance of the target category is acceptable.
+- For description goals, choose the object matching the target category and the description. Do not choose reference/context objects mentioned only to describe the target.
+- For image goals, choose the object that best matches the reference image.
+- Detection categories may be missing or wrong; judge from the image itself.
+- Return found=false if the target is absent, too ambiguous, heavily occluded, too small to point accurately, or only inferred from context.
+- Return found=false if you can identify only a likely area or direction but cannot place a point on the target itself.
+- Return found=false if the point would land on nearby support furniture, floor, wall, background, shadow, reflection, or a contextual object rather than the requested target.
+- For targets that are themselves flat or surface-like objects, such as rug, picture, mirror, window, curtain, mat, door, wall-mounted item, or floor object, the point may lie on that target surface.
+- Do not guess a point from room context or common object locations.
+- Do not choose a less-bad point. If there is no precise target point, return found=false.
+- The point must lie inside evidence_region. If multiple regions contain the target, choose the region with the clearest and closest visible target part.
+
+Return only JSON:
+{
+  "found": true,
+  "image_id": "string",
+  "evidence_region": 4,
+  "point": [0.5, 0.5],
+  "confidence": 0.0,
+  "reason": "short reason"
+}
+
+If not found:
+{
+  "found": false,
+  "image_id": null,
+  "evidence_region": null,
+  "point": null,
+  "confidence": 0.0,
+  "reason": "short reason"
+}

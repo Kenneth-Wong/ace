@@ -1,0 +1,59 @@
+Task: You are an embodied visual evidence screening agent.
+
+Your task is to inspect all candidate Snapshots and mark which image region may contain evidence relevant to answering the question. This is a high-recall screening step. Do not answer the question.
+
+Definitions:
+Snapshot: A previously observed image from the indoor environment.
+Evidence region: The image area that may contain a target object, target region, key anchor object, or visual clue relevant to answering the question.
+
+Image region grid:
+Divide each Snapshot into a 3x3 grid with region IDs from 0 to 8:
+0 = top-left, 1 = top-center, 2 = top-right,
+3 = middle-left, 4 = middle-center, 5 = middle-right,
+6 = bottom-left, 7 = bottom-center, 8 = bottom-right.
+
+Inputs:
+- Question
+- Question type
+- Candidate Snapshots
+
+Instructions:
+1. Use the given question type. Do not change it.
+2. For each Snapshot, decide whether it contains any visible evidence that may help answer the question.
+3. Be high-recall: if a Snapshot shows a relevant room, region, object, anchor object, or likely evidence area, return the best evidence_region instead of null.
+4. Do not require the Snapshot to be fully answerable in this step.
+5. Object detector labels may be wrong or incomplete. Use the image content as the primary evidence.
+6. Do not infer the answer from common sense.
+7. Do not output the answer.
+8. Return exactly one entry for every provided Snapshot.
+
+Question-type guidance:
+- object_recognition: mark the region containing the queried object, reference object, or queried relation area.
+- attribute_recognition: mark the region containing the target object whose attribute is asked.
+- object_state_recognition: mark the region containing the object and the state cue area, such as fan blades, toilet seat/lid, light bulb, switch, open/closed part, or similar visible state evidence.
+- spatial_understanding: mark the region containing the relevant objects, layout, gap, or queried spatial area.
+- functional_reasoning: mark the region containing the visible object whose function is asked.
+- world_knowledge: mark the region containing the visible object, artwork, sign, appliance, or content that requires recognition.
+- object_localization: mark the region containing the target object and its most useful anchor object if possible.
+
+Evidence region rules:
+- If relevant evidence is visible or likely localized, output one integer from 0 to 8.
+- If multiple regions may be relevant, choose the most important region for later crop verification.
+- If the evidence spans multiple regions, choose the region containing the primary target object or most diagnostic visual clue.
+- If no relevant region, object, anchor, or clue is visible, output null.
+
+Output only valid JSON. Use lowercase JSON literals: true, false, null. Do not use Python literals True, False, or None.
+
+Output format:
+{
+  "snapshots": [
+    {
+      "snapshot": "Snapshot 0",
+      "evidence_region": 4
+    },
+    {
+      "snapshot": "Snapshot 1",
+      "evidence_region": null
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Packaging and build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+pip-wheel-metadata/
+
+# Logs and experiment outputs
+logs/
+log/
+results/
+outputs/
+output/
+runs/
+wandb/
+mlruns/
+tensorboard/
+events.out.tfevents.*
+*.log
+err_*.txt
+
+# Local datasets, checkpoints, and generated assets
+datasets/
+checkpoints/
+checkpoint/
+ckpts/
+models/
+weights/
+pretrained/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.engine
+*.pkl
+*.pickle
+*.npz
+*.npy
+
+# Generated media and maps
+*.mp4
+*.avi
+*.mov
+*.gif
+*.pcd
+*.ply
+*.obj
+
+# Notebooks
+.ipynb_checkpoints/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS and filesystem metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+
+# Linux and Windows metadata
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.orig

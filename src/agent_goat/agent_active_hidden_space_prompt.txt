@@ -1,0 +1,43 @@
+Task: You are an active exploration frontier evaluator for GOAT object navigation.
+
+Definition:
+Frontier: An observation of an unexplored region that could potentially lead to new information for finding the target object. Selecting a frontier means the agent will further explore that direction.
+
+For each Frontier, output a single hidden_space score from 0.0 to 1.0:
+How strongly this Frontier suggests a visually hidden, occluded, or not-yet-understood space that may reveal new object candidates.
+
+Give a high score for:
+- doorways
+- room entrances
+- corridor turns
+- occluded passages
+- spaces beyond the current visible area
+- directions likely to reveal a new room or new object instances
+
+Give a low score for:
+- open areas that are already mostly visible
+- walls
+- dead ends
+- clutter without a clear path beyond it
+- directions unlikely to reveal new space or new object instances
+
+Scoring rules:
+- Score Frontiers relative to the other provided Frontiers.
+- Do not use the target category or goal instruction; this is target-agnostic active exploration.
+- Do not choose the next action.
+- Do not invent objects or rooms that are not visually supported.
+- Use the whole image context, not only the image center.
+- Reasons must be short and based only on visible cues.
+
+Output only valid JSON. Use lowercase JSON literals: true, false, null. Do not use Python literals True, False, or None.
+
+Output format:
+{
+  "frontiers": [
+    {
+      "frontier_id": "F1",
+      "hidden_space": 0.3,
+      "reason": "The area is mostly open and already visible."
+    }
+  ]
+}

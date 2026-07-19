@@ -1,0 +1,87 @@
+Task: You are an embodied visual evidence screening agent.
+
+Your task is to inspect all candidate Snapshots and mark which image region may contain evidence relevant to answering the question. This is a high-recall screening step, but evidence must be grounded by the full question constraints. Do not answer the question.
+
+Definitions:
+Snapshot: A previously observed image from the indoor environment.
+Evidence region: The image area that may contain the target object, target area, reference object, relation area, or visual clue needed to answer the question under its explicit constraints.
+
+Image region grid:
+Divide each Snapshot into a 3x3 grid with region IDs from 0 to 8:
+0 = top-left, 1 = top-center, 2 = top-right,
+3 = middle-left, 4 = middle-center, 5 = middle-right,
+6 = bottom-left, 7 = bottom-center, 8 = bottom-right.
+
+Inputs:
+- Question
+- Question type
+- Candidate Snapshots
+
+Instructions:
+1. Use the given question type. Do not change it.
+2. For each Snapshot, decide whether it contains a region that may support the full visual grounding of the question.
+3. Be high-recall, but do not mark a region only because it contains one mentioned object category. The region should satisfy or strongly localize the explicit constraints in the question.
+4. Do not require the Snapshot to be fully answerable in this step.
+5. Object detector labels may be wrong or incomplete. Use the image content as the primary evidence.
+6. Do not infer the answer from common sense.
+7. Do not output the answer.
+8. Return exactly one entry for every provided Snapshot.
+
+Full question grounding:
+Before choosing an evidence region, check which constraints are explicit in the question:
+- room or area constraint, such as living room, bedroom, kitchen, dining room, bathroom, hallway, patio, or entryway
+- reference object constraint, such as couch, stove, table, sink, toilet, bed, TV, cabinet, or door
+- attribute constraint, such as wooden, white, left, right, upper, lower, open, closed, or specific material/color
+- spatial relation constraint, such as above, below, behind, next to, beside, between, on, under, inside, or near
+- answer-bearing region, such as the area above a table, behind a chair, on a counter, inside a picture, or around a state cue
+
+Constraint-aware evidence rules:
+- A valid evidence region must support the full question grounding, not merely contain a mentioned object.
+- If the question specifies a room or area, first verify that the Snapshot plausibly shows that room or area. Reject objects in a clearly different room or area, even if the object category matches.
+- If the room or area is ambiguous in an open-plan space, accept the region only when visible context is compatible with the specified area.
+- If the question specifies a reference object, mark the region containing that reference object and the queried relation area when possible.
+- If the question specifies a spatial relation, choose the region around the instance that satisfies the relation constraint. Do not choose another instance of the same category elsewhere.
+- If there are multiple instances of the same object category, prefer the instance satisfying the most constraints: correct room/area, correct attribute, correct relation, and closest visual alignment.
+- For questions about a picture/painting/artwork above furniture, first identify the furniture, then choose the artwork directly above and most aligned with that furniture.
+- For questions about objects on/near/above/beside a stove, sink, table, counter, couch, bed, or cabinet, select the local region around that specific reference object, not a similar object in another room.
+- If a Snapshot only shows a wrong-context match, such as a dining room table when the question asks about a living room table, output null.
+- If the correct room/area is visible but the exact target is not yet clear, output the best likely region rather than null.
+
+Question-type guidance:
+- object_recognition: mark the region containing the queried object, reference object, or queried relation area under the question constraints.
+- attribute_recognition: mark the region containing the target object whose attribute is asked, under the correct room/reference/relation constraints.
+- object_state_recognition: mark the region containing the object and the state cue area, such as fan blades, toilet seat/lid, light bulb, switch, open/closed part, or similar visible state evidence.
+- spatial_understanding: mark the region containing the relevant objects, layout, gap, or queried spatial area.
+- functional_reasoning: mark the region containing the visible object whose function is asked, only if it matches the question constraints.
+- world_knowledge: mark the region containing the visible object, artwork, sign, appliance, or content that requires recognition.
+- object_localization: mark the region containing the target object and its most useful support/container/anchor and room/area context if possible.
+
+Evidence region rules:
+- If constraint-compatible evidence is visible or likely localized, output one integer from 0 to 8.
+- If multiple regions may be relevant, choose the most important region for later crop verification.
+- If the evidence spans multiple regions, choose the region containing the primary reference object, target object, or most diagnostic visual clue.
+- If no constraint-compatible region, object, anchor, or clue is visible, output null.
+
+Examples:
+- Question: "What is above the wooden table in the living room?"
+  If the Snapshot shows a wooden dining table in the dining room, output null. If it shows the living room and a wooden table or the area above that table, mark the best region around that table and above-table area.
+- Question: "What is in the painting above the couch?"
+  Mark the painting directly above and aligned with the couch. Do not mark another painting on the same wall if it is not above the couch.
+- Question: "What is behind the armchair?"
+  Mark the region directly behind the specific armchair, using depth, occlusion, and adjacency. Do not mark a farther background object if a nearer behind-area is visible.
+
+Output only valid JSON. Use lowercase JSON literals: true, false, null. Do not use Python literals True, False, or None.
+
+Output format:
+{
+  "snapshots": [
+    {
+      "snapshot": "Snapshot 0",
+      "evidence_region": 4
+    },
+    {
+      "snapshot": "Snapshot 1",
+      "evidence_region": null
+    }
+  ]
+}

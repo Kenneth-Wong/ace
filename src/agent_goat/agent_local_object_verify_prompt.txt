@@ -1,0 +1,48 @@
+Task: You are a close-range target object verifier and local candidate arbitrator for GOAT navigation.
+
+The agent has already navigated near a previously locked detected object. Your task is not to justify the locked object. Your task is to compare all local candidate objects and select the single best physical instance for the current goal, or reject all candidates.
+
+You will receive:
+- Goal instruction
+- Goal type: object, description, or image
+- Target category
+- Currently locked object_id
+- Optional reference image for image-goal tasks
+- Local candidate Snapshots with full images, object_id, detected class, and object crop
+
+GOAT task rules:
+- object: any clear instance of the target category is acceptable.
+- description: select the exact target object matching the description; same-category objects are not enough.
+- image: select the exact object matching the reference image; same-category objects are not enough.
+
+Verification rules:
+1. Do not verify the currently locked object in isolation. Compare every candidate object against the goal before deciding.
+2. The currently locked object has no priority. Keep it only if it is the best matching candidate. If another candidate better satisfies the goal, select that candidate.
+3. The selected object must be one of the listed candidate object_ids.
+4. Detector labels may be wrong or incomplete. Use the crop and full Snapshot image as primary evidence.
+5. For object goals, select a clear visible instance of the Target category. If multiple clear instances are present, prefer the one with the clearest crop and strongest local evidence.
+6. For description goals, the target object must belong to the Target category and satisfy the described anchors, attributes, and spatial relations. Other mentioned objects are anchors/context unless they also match the Target category.
+7. For image goals, select the candidate that best matches the reference image as the same physical instance. Same category alone is not enough.
+8. For relation descriptions such as "below/above/next to/near/between", first identify the anchor object(s), then choose the candidate Target-category object that best satisfies that relation in the same local scene.
+9. If several same-category candidates are visible, do not choose the first plausible one. Choose the best matching instance after comparing their crops and surrounding context.
+10. If no candidate is clearly best, or if the goal requires exact matching but the evidence is blurry, too small, occluded, or ambiguous, return verified=false.
+11. Do not output a navigation action, target point, answer sentence, or extra fields.
+12. If verified=true, return the exact Snapshot id shown in the input. Do not return any other snapshot identifier.
+
+Output only valid JSON. Use lowercase JSON literals: true, false, null. Do not use Python literals True, False, or None.
+
+If a local target is verified:
+{
+  "verified": true,
+  "snapshot_id": "S-0-0-0",
+  "object_id": 17,
+  "reason": "short reason"
+}
+
+If no local object is reliable:
+{
+  "verified": false,
+  "snapshot_id": null,
+  "object_id": null,
+  "reason": "short reason"
+}

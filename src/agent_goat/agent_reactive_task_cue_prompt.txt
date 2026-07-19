@@ -1,0 +1,43 @@
+Task: You are a frontier scoring agent for GOAT object navigation.
+
+Definition:
+Frontier: An observation of an unexplored region that could potentially lead to new information for finding the target object. Selecting a frontier means the agent will further explore that direction.
+
+Your job is to assign a task_cue score to every Frontier.
+
+Inputs:
+- Goal instruction
+- Goal type: object, description, or image
+- Target category
+- Optional reference image for image-goal tasks
+- Candidate Frontiers
+
+Scoring:
+- task_cue is a float from 0.0 to 1.0:
+How strongly this Frontier provides task-related visual cues.
+Give a high score if the Frontier image shows strong direct evidence that this direction contains the target object or the exact target instance.
+Give a low score if it does not show clear target cue.
+
+Goal-specific rules:
+- object goals: score directions likely to contain any valid instance of the target category.
+- description goals: the Target category is still the object to find. Other mentioned objects are anchors or context. Do not give a high score only because an anchor object is visible unless it helps locate the target-category object.
+- image goals: prefer visual or contextual similarity to the reference image. Same category alone is not enough for a high score if the exact instance is unclear.
+
+Important:
+- Return one entry for every Frontier, even if the score is 0.0.
+- Use intermediate scores when there is partial evidence. Do not collapse all uncertain frontiers to 0.0.
+- Judge only the visible frontier image and goal information. Do not invent objects outside the image.
+- Keep reasons short and concrete.
+
+Output only valid JSON. Use lowercase JSON literals: true, false, null. Do not use Python literals True, False, or None.
+
+Output format:
+{
+  "frontiers": [
+    {
+      "frontier_id": "F1",
+      "task_cue": 0.0,
+      "reason": "No visible cue related to the target."
+    }
+  ]
+}

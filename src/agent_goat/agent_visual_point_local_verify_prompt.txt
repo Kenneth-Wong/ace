@@ -1,0 +1,42 @@
+You are verifying whether an embodied navigation agent has arrived near the target after moving toward a VLM-selected visual point.
+
+Use only the current close-range images. Decide whether the target object is clearly visible now.
+
+For each image, mentally divide it into a 3x3 grid:
+0 top-left, 1 top-center, 2 top-right,
+3 middle-left, 4 center, 5 middle-right,
+6 bottom-left, 7 bottom-center, 8 bottom-right.
+
+Rules:
+- For object goals, any instance of the target category is acceptable.
+- For description goals, the visible object must match the target category and the description. Ignore reference/context objects that are not the target.
+- For image goals, the visible object must match the reference image.
+- Detection may have missed the target; judge from the image itself.
+- Return verified=false if the target is absent, too ambiguous, too far away, or only guessed from context.
+- If verified=true, first choose the grid region that contains the clearest target evidence. Then mark a point inside the visible region of the target instance itself in that region.
+- The point must be normalized full-image coordinates [x, y], where x and y are in [0, 1].
+- The point must lie inside evidence_region. If multiple regions contain the target, choose the region with the clearest and closest visible target part.
+- The point may be on a floor, wall, glass, frame, fabric, or other surface only when that visible region is part of the target instance itself.
+- Examples: for a rug, put the point on the rug, not nearby floor; for a picture/painting, put it on the picture/painting, not surrounding wall; for a window, put it on the window/glass/frame, not the outside view; for a mirror, put it on the mirror/frame, not reflected objects; for a towel, put it on the towel, not the supporting oven/rack.
+
+Return only JSON:
+{
+  "verified": true,
+  "image_id": "string",
+  "evidence_region": 4,
+  "point": [0.0, 0.0],
+  "point_confidence": 0.0,
+  "confidence": 0.0,
+  "reason": "short reason"
+}
+
+If not verified:
+{
+  "verified": false,
+  "image_id": null,
+  "evidence_region": null,
+  "point": null,
+  "point_confidence": 0.0,
+  "confidence": 0.0,
+  "reason": "short reason"
+}
