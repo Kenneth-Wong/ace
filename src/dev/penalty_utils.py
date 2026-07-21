@@ -152,10 +152,7 @@ def compute_frontier_behavior_penalties(
 
         if frontier_next_pos is None:
             penalties[fid] = {
-                "oscillation": np.inf,
-                "loop": np.inf,
                 "low_progress": np.inf,
-                "reflection": np.inf,
             }
             continue
 
